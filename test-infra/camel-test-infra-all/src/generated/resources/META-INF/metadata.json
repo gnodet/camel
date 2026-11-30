@@ -579,7 +579,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-postgres",
   "version" : "4.23.0-SNAPSHOT",
-  "serviceVersion" : "pg18",
+  "serviceVersion" : "pg19",
   "uiSupported" : true
 }, {
   "service" : "org.apache.camel.test.infra.microprofile.lra.services.MicroprofileLRAInfraService",
