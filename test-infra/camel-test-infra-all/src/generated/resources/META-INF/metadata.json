@@ -348,7 +348,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-cyberark-vault",
   "version" : "4.23.0-SNAPSHOT",
-  "serviceVersion" : "1.24.0",
+  "serviceVersion" : "1.27.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.opensearch.services.OpenSearchInfraService",
