@@ -103,8 +103,10 @@ class ValidatorFactoryLeakTest extends CamelTestSupport {
         // A bean without constraints must pass validation without NPE.
         Exchange exchange = new DefaultExchange(context);
         exchange.getIn().setBody(new CarWithoutAnnotations("Acme", "ABC-123"));
-        producer.process(exchange);
-
-        producer.stop();
+        try {
+            producer.process(exchange);
+        } finally {
+            producer.stop();
+        }
     }
 }
