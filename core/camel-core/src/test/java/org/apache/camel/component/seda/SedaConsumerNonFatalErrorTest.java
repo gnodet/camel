@@ -34,8 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Tests that the SEDA consumer handles non-fatal errors thrown during exchange processing correctly (CAMEL-27471).
  * <p>
- * The desired behaviour: a non-fatal {@code Error} (e.g. {@link AssertionError}) thrown by route code must NOT kill the
- * consumer thread. The consumer must pass it to the exception handler and continue draining the queue.
+ * The desired behaviour: a non-fatal {@code Error} (e.g. {@link AssertionError}) thrown from within
+ * {@code processPolledExchange} must NOT kill the consumer thread. The consumer must pass it to the exception handler
+ * and continue draining the queue.
  */
 class SedaConsumerNonFatalErrorTest extends ContextTestSupport {
 
@@ -60,8 +61,8 @@ class SedaConsumerNonFatalErrorTest extends ContextTestSupport {
     }
 
     /**
-     * A non-fatal {@link Error} (e.g. {@link AssertionError}) thrown by route code must NOT kill the consumer thread.
-     * The consumer catches it via the exception handler and continues draining the queue.
+     * A non-fatal {@link Error} (e.g. {@link AssertionError}) thrown from within {@code processPolledExchange} must NOT
+     * kill the consumer thread. The consumer catches it via the exception handler and continues draining the queue.
      */
     @Test
     void testConsumerSurvivesNonFatalError() throws Exception {
@@ -107,6 +108,9 @@ class SedaConsumerNonFatalErrorTest extends ContextTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
+                // Note: mock:result is never reached — the custom SedaConsumer overrides
+                // processPolledExchange and never calls the route processor.
+                // The route exists only to satisfy the endpoint wiring.
                 from("seda:in").to("mock:result");
             }
         };
