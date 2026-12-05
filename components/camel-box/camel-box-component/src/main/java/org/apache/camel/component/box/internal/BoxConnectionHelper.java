@@ -162,9 +162,14 @@ public final class BoxConnectionHelper {
                 // get authorization code
                 final String authorizationCode = params.get("code");
 
-                return new BoxAPIConnection(
+                BoxAPIConnection connection = new BoxAPIConnection(
                         configuration.getClientId(), configuration.getClientSecret(),
                         authorizationCode);
+
+                // Apply proxy configuration if present
+                applyProxyFromHttpParams(connection, configuration.getHttpParams());
+
+                return connection;
             }
 
         } catch (BoxAPIException e) {
@@ -244,8 +249,13 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            return BoxDeveloperEditionAPIConnection.getUserConnection(configuration.getUserId(),
+            BoxAPIConnection connection = BoxDeveloperEditionAPIConnection.getUserConnection(configuration.getUserId(),
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
+
+            // Apply proxy configuration if present
+            applyProxyFromHttpParams(connection, configuration.getHttpParams());
+
+            return connection;
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(
                     String.format("Box API connection failed: API returned the error code %d%n%n%s",
@@ -275,8 +285,14 @@ public final class BoxConnectionHelper {
         }
 
         try {
-            return BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection(configuration.getEnterpriseId(),
+            BoxAPIConnection connection = BoxDeveloperEditionAPIConnection.getAppEnterpriseConnection(
+                    configuration.getEnterpriseId(),
                     configuration.getClientId(), configuration.getClientSecret(), encryptionPref, accessTokenCache);
+
+            // Apply proxy configuration if present
+            applyProxyFromHttpParams(connection, configuration.getHttpParams());
+
+            return connection;
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(
                     String.format("Box API connection failed: API returned the error code %d%n%n%s",
@@ -289,6 +305,24 @@ public final class BoxConnectionHelper {
     public static String authorizationUrl(String clientId, String stateToken) {
         return "https://account.box.com/api/oauth2/authorize?response_type=code&redirect_url=https%3A%2F%2Flocalhost%2F&client_id="
                + clientId + "&state=" + stateToken;
+    }
+
+    /**
+     * Apply proxy configuration from httpParams to BoxAPIConnection if present
+     */
+    private static void applyProxyFromHttpParams(BoxAPIConnection connection, Map<String, Object> httpParams) {
+        if (httpParams != null && httpParams.get("http.route.default-proxy") != null) {
+            final HttpHost proxyHost = (HttpHost) httpParams.get("http.route.default-proxy");
+            final Boolean socksProxy = (Boolean) httpParams.get("http.route.socks-proxy");
+            SocketAddress proxyAddr = new InetSocketAddress(proxyHost.getHostName(), proxyHost.getPort());
+            final Proxy proxy;
+            if (socksProxy != null && socksProxy) {
+                proxy = new Proxy(Proxy.Type.SOCKS, proxyAddr);
+            } else {
+                proxy = new Proxy(Proxy.Type.HTTP, proxyAddr);
+            }
+            connection.setProxy(proxy);
+        }
     }
 
 }

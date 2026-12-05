@@ -380,8 +380,10 @@ public class BoxFoldersManager {
 
             BoxFolder folder = new BoxFolder(boxConnection, folderId);
             BoxSharedLinkRequest request = new BoxSharedLinkRequest();
-            request.access(access).unsharedDate(unshareDate)
-                    .permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            request.access(access).unsharedDate(unshareDate);
+            if (permissions != null) {
+                request.permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            }
             return folder.createSharedLink(request);
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(

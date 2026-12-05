@@ -511,8 +511,10 @@ public class BoxFilesManager {
 
             BoxFile file = new BoxFile(boxConnection, fileId);
             BoxSharedLinkRequest request = new BoxSharedLinkRequest();
-            request.access(access).unsharedDate(unshareDate)
-                    .permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            request.access(access).unsharedDate(unshareDate);
+            if (permissions != null) {
+                request.permissions(permissions.getCanDownload(), permissions.getCanPreview(), permissions.getCanEdit());
+            }
             return file.createSharedLink(request);
         } catch (BoxAPIException e) {
             throw new RuntimeCamelException(BoxHelper.buildBoxApiErrorMessage(e), e);
